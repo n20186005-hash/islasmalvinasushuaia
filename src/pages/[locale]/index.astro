@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { translations, type Locale } from '../../i18n/translations';
 import { getSeo } from '../../lib/seo';
+import { nearbyTitle, placePath, places } from '../../data/nearby';
 import galleryImagesData from '../../gallery-data.json';
 
 export function getStaticPaths() {
@@ -9,6 +10,7 @@ export function getStaticPaths() {
 }
 
 const { locale } = Astro.params as { locale: Locale };
+const nearbyNav: Record<Locale, string> = { es: 'Alrededores', en: 'Nearby', zh: '周边游览', it: 'Dintorni', de: 'Umgebung' };
 const t = translations[locale];
 const seo = getSeo(locale);
 const MAPS_URL = 'https://maps.app.goo.gl/V2Jao8DgMUvchBt58';
@@ -23,7 +25,7 @@ function categoryForIndex(i: number): string {
   return plan ? plan.key : 'memorial';
 }
 const galleryImages = (galleryImagesData as string[]).map((src, i) => ({ src, category: categoryForIndex(i) }));
-const ALL_LABELS: Record<Locale, string> = { zh: '全部', en: 'All', es: 'Todas', it: 'Tutte' };
+const ALL_LABELS: Record<Locale, string> = { zh: '全部', en: 'All', es: 'Todas', it: 'Tutte', de: 'Alle' };
 
 const MARKER_POS: Record<string, { top: string; left: string }> = {
   cenotafio: { top: '45%', left: '38%' },
@@ -93,6 +95,7 @@ const transportSections = [
         <a href="#transportation">{t.nav.transportation}</a>
         <a href="#gallery">{t.nav.gallery}</a>
         <a href="#reviews">{t.nav.reviews}</a>
+        <a href="#nearby">{nearbyNav[locale]}</a>
         <a href="#faq">{t.nav.faq}</a>
         <a href="#location">{t.nav.location}</a>
         <a href="#sitemap">{t.siteMap.title}</a>
@@ -130,6 +133,7 @@ const transportSections = [
     </div>
   </nav>
 
+  <main>
   <!-- Hero -->
   <section class="hero">
     <div class="hero-bg"></div>
@@ -587,6 +591,16 @@ const transportSections = [
     </div>
   </section>
 
+  <section id="nearby" class="section" aria-labelledby="nearby-heading">
+    <h2 id="nearby-heading" class="section-title">{nearbyTitle[locale]}</h2>
+    <div class="section-divider"></div>
+    <ul style="display:grid;gap:.75rem 1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));">
+      {places.map(({ slug, copy }) => (
+        <li><a style="text-decoration:underline;" href={placePath(locale, slug)}>{copy[locale][0]}</a></li>
+      ))}
+    </ul>
+  </section>
+
   <!-- FAQ -->
   <section id="faq" class="section">
     <div class="section">
@@ -734,6 +748,8 @@ const transportSections = [
   </section>
 
   <!-- Footer -->
+  </main>
+
   <footer class="site-footer">
     <div class="footer-links">
       <p class="footer-links-title">{t.footer.linksTitle}</p>

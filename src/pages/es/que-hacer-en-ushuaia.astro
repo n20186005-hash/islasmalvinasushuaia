@@ -1,5 +1,6 @@
 ---
 import TopicLayout from '../../layouts/TopicLayout.astro';
+import { mapsSearch, nearbyTitle, placePath, places } from '../../data/nearby';
 
 const title = 'Qué Hacer en Ushuaia: Actividades, Excursiones y Turismo';
 const description =
@@ -17,7 +18,7 @@ const activities = [
   },
   {
     name: 'Trekking y senderos en el parque nacional',
-    text: 'El Parque Nacional Tierra del Fuego ofrece senderos señalizados junto a bosques de lenga, turberas y la Bahía Encerrada. El sendero de la Cascada es accesible y muy frecuentado.',
+    text: 'El Parque Nacional Tierra del Fuego ofrece senderos señalizados junto a bosques de lenga, turberas y la Bahía Lapataia. El sendero de la Cascada es accesible y muy frecuentado.',
   },
   {
     name: 'Avistaje de fauna y fotografía',
@@ -34,9 +35,11 @@ const activities = [
 ];
 
 const faqs = [
-  { q: '¿Qué actividades hacer en Ushuaia si voy pocos días?', a: 'Priorizá una navegación por el Canal Beagle y una visita al Parque Nacional Tierra del Mundo con el Tren del Fin del Mundo. Si te queda tiempo, sumá la Plaza Islas Malvinas, el Museo Marítimo y una caminata por la costanera.' },
+  { q: '¿Qué actividades hacer en Ushuaia si voy pocos días?', a: 'Priorizá una navegación por el Canal Beagle y una visita al Parque Nacional Tierra del Fuego con el Tren del Fin del Mundo. Si te queda tiempo, sumá la Plaza Islas Malvinas, el Museo Marítimo y una caminata por la costanera.' },
   { q: '¿Ushuaia es para turismo de naturaleza o aventura?', a: 'Ambos. Hay excursiones tranquilas (navegaciones, tren, museos) y opciones más activas (trekking, kayak, avistaje, deportes de invierno). La mayoría de las salidas parten del centro o del puerto.' },
   { q: '¿Cuándo conviene visitar Ushuaia?', a: 'La temporada alta es el verano austral (diciembre a marzo), con días largos y mejor clima para navegaciones y trekking. El invierno (junio a septiembre) favorece la nieve y el turismo de invierno, pero el clima es más cerril.' },
+  { q: '¿Dónde se embarca para ver el Faro Les Éclaireurs?', a: 'Las navegaciones parten del Muelle Turístico de Ushuaia. Elegí un recorrido que incluya los islotes Les Éclaireurs y consultá con el operador la hora de presentación en el muelle.' },
+  { q: '¿El Tren del Fin del Mundo sale del centro?', a: 'Tomá la RN 3 hacia el parque nacional para llegar a la Estación del Fin del Mundo. Al comprar el pasaje, verificá el horario de embarque, el regreso y las condiciones de entrada al parque.' },
 ];
 
 const faqLd = {
@@ -101,4 +104,27 @@ const faqLd = {
   </section>
 
   <script type="application/ld+json" is:inline set:html={JSON.stringify(faqLd)}></script>
+  <section class="section">
+    <h2 class="section-title">Información, transporte y opiniones</h2>
+    <div class="info-grid">
+      {places.slice(0, 4).map((place) => (
+        <article class="info-card">
+          <h3 class="info-card-title"><a href={placePath('es', place.slug)}>{place.copy.es[0]}</a></h3>
+          <p>{place.address}</p>
+          <p>{place.copy.es[2]}</p>
+          <p>{place.copy.es[3]}</p>
+          <p>{place.copy.es[4]}</p>
+          <p><a href={mapsSearch(place.query)}>Mapa y opiniones de visitantes</a></p>
+        </article>
+      ))}
+    </div>
+  </section>
+  <nav class="section" aria-label={nearbyTitle.es}>
+    <h2 class="section-title">{nearbyTitle.es}</h2>
+    <ul>
+      {places.map(({ slug, copy }) => (
+        <li><a style="text-decoration:underline;" href={placePath('es', slug)}>{copy.es[0]}</a></li>
+      ))}
+    </ul>
+  </nav>
 </TopicLayout>

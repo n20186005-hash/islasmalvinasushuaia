@@ -1,0 +1,214 @@
+---
+import TopicLayout from '../../../layouts/TopicLayout.astro';
+import { locales, getLangConfig, type Locale } from '../../../i18n/config';
+import { places, mapsSearch, nearbyTitle, placePath } from '../../../data/nearby';
+import { observations } from '../../../data/nearby-observations';
+import { stewardship } from '../../../data/nearby-stewardship';
+import { admission, visits, visitTips } from '../../../data/nearby-visit';
+
+export function getStaticPaths() {
+  return locales.flatMap((locale) => places.map((place) => ({
+    params: { locale, slug: place.slug },
+    props: { place, locale },
+  })));
+}
+
+const { place, locale } = Astro.props;
+const [name, intro, about, route, access, photo] = place.copy[locale];
+const path = placePath(locale, place.slug);
+const image = `/nearby/${place.slug}.jpg`;
+const map = mapsSearch(place.query);
+const location = place.address;
+const region = ['lago-fagnano', 'cabo-san-pablo'].includes(place.slug) ? 'Tierra del Fuego' : 'Ushuaia';
+const departsFromTouristPier = ['faro-les-eclaireurs', 'islas-bridges'].includes(place.slug);
+const observation = observations[place.slug];
+const related = places.find(({ slug }) => slug === observation.related);
+const authority = stewardship.find(({ slugs }) => slugs.includes(place.slug));
+const practical = visits.find(({ slugs }) => slugs.includes(place.slug));
+if (!practical) throw new Error(`Missing visitor information for ${place.slug}`);
+const [visitType, transport, lodging, advice] = practical.copy[locale];
+const visitTip = visitTips[place.slug][locale];
+const admissionInfo = admission.find(({ slugs }) => slugs.includes(place.slug));
+const [openingText, priceText, bookingTip] = admissionInfo?.copy[locale] ?? [];
+const pier = mapsSearch('Muelle Turístico de Ushuaia, Ushuaia');
+const alternates = Object.fromEntries(locales.map((lang) => [lang, placePath(lang, place.slug)]));
+const labels: Record<Locale, string[]> = {
+  es: ['Cómo llegar', 'Información básica', 'Dirección', 'Horarios y entrada', 'Ruta de visita', 'Dónde fotografiar', 'Opiniones de visitantes', 'Opiniones en Google Maps', 'Fuente de la foto', 'Idiomas', 'Mapa del muelle turístico', 'Preguntas frecuentes', '¿Desde dónde empiezo la visita?', '¿Cómo consulto horarios y entradas?', '¿Dónde puedo sacar una foto?'],
+  en: ['Get directions', 'Visitor information', 'Address', 'Hours and admission', 'Suggested route', 'Photo spot', 'Visitor reviews', 'Reviews on Google Maps', 'Photo source', 'Languages', 'Map of the tourist pier', 'Frequently asked questions', 'Where should I start?', 'How do I check hours and admission?', 'Where can I take a photo?'],
+  zh: ['查看导航', '基础信息', '地址', '开放时间和门票', '游览路线', '拍照机位', '游客评价', '查看 Google 地图评价', '照片来源', '语言', '查看旅游码头地图', '常见问答', '从哪里开始游览？', '如何查看开放时间和门票？', '在哪里拍照？'],
+  it: ['Indicazioni', 'Informazioni per la visita', 'Indirizzo', 'Orari e biglietti', 'Itinerario consigliato', 'Dove fotografare', 'Recensioni dei visitatori', 'Recensioni su Google Maps', 'Fonte della foto', 'Lingue', 'Mappa del molo turistico', 'Domande frequenti', 'Da dove inizio la visita?', 'Come verifico orari e biglietti?', 'Dove posso scattare una foto?'],
+  de: ['Anfahrt', 'Besucherinformationen', 'Adresse', 'Öffnungszeiten und Eintritt', 'Besuchsroute', 'Fotostandpunkt', 'Besucherbewertungen', 'Bewertungen auf Google Maps', 'Fotoquelle', 'Sprachen', 'Karte des Touristenpiers', 'Häufige Fragen', 'Wo beginne ich den Besuch?', 'Wie prüfe ich Öffnungszeiten und Eintritt?', 'Wo kann ich fotografieren?'],
+};
+const [directions, info, address, , routeLabel, photoLabel, reviews, reviewLink, credit, languages, pierLabel, faq, startQuestion, hoursQuestion, photoQuestion] = labels[locale];
+const sections = {
+  es: { about: `Sobre ${name}`, visit: 'Qué observar durante la visita', observation: '¿En qué conviene fijarse durante la visita?', more: '¿Qué otro lugar puedo visitar?', source: 'Información del lugar', map: 'Ver el lugar en Google Maps', authority: 'Fuente de gestión', transport: 'Transporte y punto de partida' },
+  en: { about: `About ${name}`, visit: 'What to look for during your visit', observation: 'What should I look for during my visit?', more: 'Which other place can I visit?', source: 'Visitor information source', map: 'View this place on Google Maps', authority: 'Management source', transport: 'Transport and starting point' },
+  zh: { about: `关于${name}`, visit: '游览建议与观察重点', observation: '参观时有哪些细节值得留意？', more: '还可以顺路安排哪些景点？', source: '景点资料', map: '在 Google 地图查看此景点', authority: '管理资料来源', transport: '交通方式与出发点' },
+  it: { about: `Informazioni su ${name}`, visit: 'Cosa osservare durante la visita', observation: 'Che cosa vale la pena osservare?', more: 'Quale altro luogo posso visitare?', source: 'Fonte delle informazioni per la visita', map: 'Vedi il luogo su Google Maps', authority: 'Fonte sulla gestione', transport: 'Trasporto e punto di partenza' },
+  de: { about: `Über ${name}`, visit: 'Worauf du beim Besuch achten solltest', observation: 'Auf welche Details sollte ich beim Besuch achten?', more: 'Welchen weiteren Ort kann ich besuchen?', source: 'Quelle für Besucherinformationen', map: 'Ort auf Google Maps ansehen', authority: 'Quelle zur Verwaltung', transport: 'Anfahrt und Ausgangspunkt' },
+}[locale];
+const planning = {
+  es: { explore: 'Explorar el lugar', highlights: 'Características del lugar', type: 'Tipo de visita', opening: 'Horarios de apertura', fees: 'Entradas y precios', rules: 'Consejos antes de salir', stay: 'Dónde alojarse', trip: '¿Cómo organizo el traslado de ida y vuelta?', booking: '¿Dónde se paga la entrada?', plan: '¿Qué debo preparar antes de salir?', schedule: 'Horarios y condiciones de visita', tickets: 'Tarifas y condiciones de acceso' },
+  en: { explore: 'Explore the site', highlights: 'Site highlights', type: 'Type of visit', opening: 'Opening hours', fees: 'Tickets and prices', rules: 'Before you go', stay: 'Where to stay', trip: 'How should I plan transport there and back?', booking: 'Where do I pay for admission?', plan: 'What should I arrange before leaving?', schedule: 'Hours and visitor information', tickets: 'Admission prices and access details' },
+  zh: { explore: '探索景点', highlights: '景点特色', type: '游览类型', opening: '开放时间', fees: '门票与费用', rules: '游览须知', stay: '住宿建议', trip: '来回交通怎样安排？', booking: '在哪里购票或办理入场？', plan: '出发前需要安排什么？', schedule: '查看开放安排和参观条件', tickets: '查看票价和入场条件' },
+  it: { explore: 'Esplora il luogo', highlights: 'Caratteristiche del luogo', type: 'Tipo di visita', opening: 'Orari di apertura', fees: 'Biglietti e tariffe', rules: 'Prima di partire', stay: 'Dove alloggiare', trip: 'Come organizzo andata e ritorno?', booking: 'Dove si paga l’ingresso?', plan: 'Come mi preparo prima di partire?', schedule: 'Orari e informazioni per la visita', tickets: 'Tariffe e condizioni di accesso' },
+  de: { explore: 'Den Ort erkunden', highlights: 'Besonderheiten des Orts', type: 'Art des Besuchs', opening: 'Öffnungszeiten', fees: 'Eintritt und Preise', rules: 'Vor der Abfahrt', stay: 'Wo übernachten?', trip: 'Wie plane ich Hin- und Rückfahrt?', booking: 'Wo bezahle ich den Eintritt?', plan: 'Was sollte ich vor der Abfahrt organisieren?', schedule: 'Öffnungszeiten und Besuchsinformationen', tickets: 'Preise und Zugangsbedingungen' },
+}[locale];
+const languageNames = { es: 'Español', en: 'English', zh: '简体中文', it: 'Italiano', de: 'Deutsch' };
+---
+
+<TopicLayout locale={locale} title={`${name} | ${region}`} description={intro} path={path}
+  alternates={alternates} image={image} attraction={{ name, address: place.address, map }}>
+  <article class="section place-guide">
+    <nav class="place-languages" aria-label={languages}>
+      {locales.map((lang) => (
+        <a href={alternates[lang]} lang={getLangConfig(lang).htmlLang} aria-current={locale === lang ? 'page' : undefined}>
+          {languageNames[lang]}
+        </a>
+      ))}
+    </nav>
+    <header>
+      <h1 class="section-title">{name}</h1>
+      <div class="section-divider"></div>
+      <p class="about-text">{intro}</p>
+      {openingText && <p>{openingText}</p>}
+      <a class="google-maps-btn" href={map}>{sections.map}</a>
+      <p><a href={map}>{reviewLink}</a></p>
+      <figure>
+        <img src={image} alt={name} />
+        <figcaption><a href={place.photoSource}>{credit}</a></figcaption>
+      </figure>
+    </header>
+    <section class="place-about" aria-labelledby="place-about-title">
+      <h2 id="place-about-title">{sections.about}</h2>
+      {authority && <p><strong>{authority.copy[locale]}</strong></p>}
+      <p>{about}</p>
+      <a href={authority?.source ?? place.source}>{authority ? sections.authority : sections.source}</a>
+    </section>
+    <section>
+      <h2>{planning.explore}</h2>
+      <p>{intro}</p>
+    </section>
+    <section>
+      <h2>{sections.visit}</h2>
+      <p>{visitTip}</p>
+    </section>
+    <section>
+      <h2>{info}</h2>
+      <dl class="info-grid">
+        <div class="info-card"><dt class="info-card-title">{address}</dt><dd>{location}</dd></div>
+        <div class="info-card"><dt class="info-card-title">{planning.type}</dt><dd>{visitType}</dd></div>
+        <div class="info-card"><dt class="info-card-title">{planning.opening}</dt><dd>{openingText ?? access}</dd></div>
+        <div class="info-card"><dt class="info-card-title">{planning.fees}</dt><dd>{priceText ?? <a href={place.source}>{planning.tickets}</a>}</dd></div>
+      </dl>
+      <a href={place.source}>{sections.source}</a>
+    </section>
+    <section>
+      <h2>{planning.opening}</h2>
+      {openingText && <p>{openingText}</p>}
+      <p>{access}</p>
+      <a href={admissionInfo?.schedule ?? place.source}>{planning.schedule}</a>
+    </section>
+    <section>
+      <h2>{planning.fees}</h2>
+      {priceText && <p>{priceText}</p>}
+      {bookingTip && <p>{bookingTip}</p>}
+      <a href={admissionInfo?.tickets ?? place.source}>{planning.tickets}</a>
+    </section>
+    <section>
+      <h2>{sections.transport}</h2>
+      <p>{transport}</p>
+      <p>{location}</p>
+      <a href={departsFromTouristPier ? pier : map}>{departsFromTouristPier ? pierLabel : directions}</a>
+    </section>
+    <section>
+      <h2>{planning.highlights}</h2>
+      <p>{observation[locale]}</p>
+    </section>
+    <section>
+      <h2>{routeLabel}</h2>
+      <ol class="place-route">
+        <li>{transport}</li>
+        <li>{route}</li>
+        <li>{visitTip}</li>
+      </ol>
+    </section>
+    <section>
+      <h2>{planning.rules}</h2>
+      <p>{advice}</p>
+    </section>
+    <section>
+      <h2>{photoLabel}</h2>
+      <p>{photo}</p>
+    </section>
+    <section>
+      <h2>{planning.stay}</h2>
+      <p>{lodging}</p>
+    </section>
+    <section>
+      <h2>{faq}</h2>
+      {[
+        { q: startQuestion, answer: route },
+        { q: hoursQuestion, answer: openingText ?? access },
+        { q: planning.trip, answer: transport },
+        { q: planning.plan, answer: advice },
+        { q: sections.observation, answer: visitTip },
+        { q: photoQuestion, answer: photo },
+      ].map(({ q, answer }) => (
+        <details><summary>{q}</summary><p>{answer}</p></details>
+      ))}
+      {bookingTip && <details><summary>{planning.booking}</summary><p>{bookingTip}</p></details>}
+      {related && (
+        <details>
+          <summary>{sections.more}</summary>
+          <p><a href={placePath(locale, related.slug)}>{related.copy[locale][0]}</a></p>
+        </details>
+      )}
+    </section>
+    <section>
+      <h2>{reviews}</h2>
+      <a href={map}>{reviewLink}</a>
+    </section>
+    <section>
+      <h2>{directions}</h2>
+      <p>{location}</p>
+      <a href={map}>{name} · Google Maps</a>
+    </section>
+    <nav aria-label={nearbyTitle[locale]}>
+      <h2>{nearbyTitle[locale]}</h2>
+      <ul>
+        {places.filter(({ slug }) => slug !== place.slug).map(({ slug, copy }) => (
+          <li><a href={placePath(locale, slug)}>{copy[locale][0]}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </article>
+</TopicLayout>
+
+<style>
+  .place-guide { max-width: 58rem; }
+  .place-guide section, .place-guide nav:last-child { margin-top: 2rem; }
+  .place-about {
+    padding: clamp(1rem, 3vw, 2rem);
+    border-inline-start: 3px solid var(--color-gold);
+    border-radius: .5rem;
+    background: var(--color-cream);
+  }
+  .place-guide h2 { font: 700 1.6rem var(--font-display); margin-bottom: .5rem; }
+  .place-guide p { margin-block: .6rem; }
+  .place-guide figure { margin-block: 1.5rem; }
+  .place-guide img {
+    display: block;
+    max-width: 100%;
+    max-height: 32rem;
+    object-fit: contain;
+    border-radius: .75rem;
+    background: var(--color-cream);
+  }
+  .place-guide a:not(.google-maps-btn) { text-decoration: underline; text-underline-offset: .2em; }
+  .place-languages { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-bottom: 1.5rem; }
+  .place-route { list-style: decimal; padding-inline-start: 1.5rem; }
+  .place-route li + li { margin-top: .75rem; }
+  .place-guide details { padding-block: .5rem; }
+  .place-guide summary { cursor: pointer; font-weight: 600; }
+</style>

@@ -25,11 +25,11 @@ export default defineConfig({
       i18n: {
         defaultLocale: 'es',
         locales: {
-          es: 'es_AR',
-          en: 'en_US',
-          zh: 'zh_CN',
-          it: 'it_IT',
-          de: 'de_DE',
+          es: 'es',
+          en: 'en',
+          zh: 'zh-CN',
+          it: 'it',
+          de: 'de',
         },
       },
     }),

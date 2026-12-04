@@ -1,5 +1,6 @@
 ---
 import TopicLayout from '../../layouts/TopicLayout.astro';
+import { mapsSearch, nearbyTitle, placePath, places } from '../../data/nearby';
 
 const title = 'Qué Ver en Ushuaia: Atracciones Imprescindibles cerca de Plaza Islas Malvinas';
 const description =
@@ -13,7 +14,7 @@ const attractions = [
   },
   {
     name: 'Canal Beagle y Faro Les Éclaireurs',
-    text: 'La arteria natural de Ushuaia. Desde la costanera o en navegación, se avista la Cordillera Darwin, lobos marinos, aves y el icónico faro rojo y blanco conocido como el "Faro del Fin del Mundo".',
+    text: 'La arteria natural de Ushuaia. Desde la costanera o en navegación, se avista la Cordillera Darwin, lobos marinos, aves y el faro rojo y blanco Les Éclaireurs, visible desde las embarcaciones que salen del muelle turístico.',
   },
   {
     name: 'Museo Marítimo y Presidio de Ushuaia',
@@ -25,10 +26,10 @@ const attractions = [
   },
   {
     name: 'Parque Nacional Tierra del Fuego',
-    text: 'El parque nacional más austral de Argentina, a unos 12 km del centro. Bosques prístinos, la Bahía Encerrada y la estación final del Tren del Fin del Mundo, que recorre el recorrido del antiguo tren presidiario.',
+    text: 'El parque nacional más austral de Argentina, a unos 12 km del centro. Bosques prístinos, la Bahía Lapataia y la estación final del Tren del Fin del Mundo, que recorre el recorrido del antiguo tren presidiario.',
   },
   {
-    name: 'Glaciar Martial y el teleférico',
+    name: 'Glaciar Martial',
     text: 'Al norte de la ciudad, ofrece miradores sobre Ushuaia y el Canal Beagle. Se accede en vehículo o a pie; el sendero superior permite acercarse al frente del glaciar.',
   },
 ];
@@ -37,6 +38,8 @@ const faqs = [
   { q: '¿Qué se puede ver en Ushuaia en un día?', a: 'Empezá por la Plaza Islas Malvinas y la costanera, visitá el Museo del Fin del Mundo o el Museo Marítimo, y cerra el día con una navegación por el Canal Beagle o subiendo al Glaciar Martial. Si tenés tiempo, el Parque Nacional Tierra del Fuego y el Tren del Fin del Mundo merecen media jornada.' },
   { q: '¿Está Ushuaia centrada en la naturaleza o en la historia?', a: 'Ambas. La ciudad combina memoriales como Plaza Islas Malvinas y museos de historia fueguina con paisajes extremos: Canal Beagle, Cordillera Darwin, glaciares y el parque nacional más austral del país.' },
   { q: '¿Se puede recorrer Ushuaia a pie?', a: 'Sí. El casco céntrico —plaza, museos, costanera y Avenida San Martín— es compacto y muy caminable. Las excursiones al parque nacional, glaciares y navegaciones suelen requerir traslado o tour.' },
+  { q: '¿Las dos sedes del Museo del Fin del Mundo están en la misma calle?', a: 'Sí. Empezá por la sede fundacional de Maipú 173, en el antiguo Banco Nación, y seguí a pie hasta la Antigua Casa de Gobierno en Maipú 465. Consultá el horario de cada sede en la web del museo.' },
+  { q: '¿Dónde se observa la fauna de Bahía Encerrada?', a: 'Entrá desde la esquina de Costanera y 12 de Octubre y seguí el camino de borde hasta el mirador Mingo Moreno. Llevá binoculares y observá desde el sendero señalizado.' },
 ];
 
 const faqLd = {
@@ -101,4 +104,27 @@ const faqLd = {
   </section>
 
   <script type="application/ld+json" is:inline set:html={JSON.stringify(faqLd)}></script>
+  <section class="section">
+    <h2 class="section-title">Información, transporte y opiniones</h2>
+    <div class="info-grid">
+      {places.slice(0, 4).map((place) => (
+        <article class="info-card">
+          <h3 class="info-card-title"><a href={placePath('es', place.slug)}>{place.copy.es[0]}</a></h3>
+          <p>{place.address}</p>
+          <p>{place.copy.es[2]}</p>
+          <p>{place.copy.es[3]}</p>
+          <p>{place.copy.es[4]}</p>
+          <p><a href={mapsSearch(place.query)}>Mapa y opiniones de visitantes</a></p>
+        </article>
+      ))}
+    </div>
+  </section>
+  <nav class="section" aria-label={nearbyTitle.es}>
+    <h2 class="section-title">{nearbyTitle.es}</h2>
+    <ul>
+      {places.map(({ slug, copy }) => (
+        <li><a style="text-decoration:underline;" href={placePath('es', slug)}>{copy.es[0]}</a></li>
+      ))}
+    </ul>
+  </nav>
 </TopicLayout>

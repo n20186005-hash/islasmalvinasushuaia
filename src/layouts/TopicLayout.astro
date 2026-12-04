@@ -1,21 +1,24 @@
 ---
 import '../styles/globals.css';
 import '../styles/additions.css';
-import type { Locale } from '../i18n/config';
+import { getLangConfig, type Locale } from '../i18n/config';
 
 interface Props {
   locale: Locale;
   title: string;
   description: string;
   path: string;
+  alternates?: Partial<Record<Locale, string>>;
+  image?: string;
+  attraction?: { name: string; address: string; map: string };
   ogTitle?: string;
   ogDescription?: string;
 }
 
-const { locale, title, description, path, ogTitle, ogDescription } = Astro.props;
+const { locale, title, description, path, alternates = { [locale]: path }, image, attraction, ogTitle, ogDescription } = Astro.props;
 const site = Astro.site ? Astro.site.href.replace(/\/$/, '') : 'https://islasmalvinasushuaia.com';
 const canonical = `${site}${path}`;
-const ogImage = `${site}/gallery/plaza-islands-malvinas-03.jpg`;
+const ogImage = `${site}${image ?? '/gallery/plaza-islands-malvinas-03.jpg'}`;
 const homePath = `/${locale}`;
 const footerLabels: Record<Locale, { privacy: string; terms: string; cookies: string; home: string; siteName: string }> = {
   es: { privacy: 'Política de Privacidad', terms: 'Términos de Servicio', cookies: 'Configuración de Cookies', home: '← Volver al inicio', siteName: 'Guía de Plaza Islas Malvinas' },
@@ -25,10 +28,28 @@ const footerLabels: Record<Locale, { privacy: string; terms: string; cookies: st
   de: { privacy: 'Datenschutz', terms: 'Nutzungsbedingungen', cookies: 'Cookie-Einstellungen', home: '← Zurück zur Startseite', siteName: 'Reiseführer Plaza Islas Malvinas' },
 };
 const fl = footerLabels[locale] || footerLabels.es;
+const rights: Record<Locale, string> = {
+  es: 'Todos los derechos reservados.', en: 'All rights reserved.',
+  zh: '保留所有权利。', it: 'Tutti i diritti riservati.', de: 'Alle Rechte vorbehalten.',
+};
 
 const schema = {
   '@context': 'https://schema.org',
   '@graph': [
+    ...(attraction && image ? [{
+      '@type': 'TouristAttraction',
+      name: attraction.name,
+      description,
+      url: canonical,
+      image: ogImage,
+      hasMap: attraction.map,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: attraction.address,
+        addressRegion: 'Tierra del Fuego',
+        addressCountry: 'AR',
+      },
+    }] : []),
     {
       '@type': 'WebSite',
       url: `${site}${homePath}`,
@@ -56,8 +77,10 @@ const schema = {
     <meta name="description" content={description} />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="es" href={canonical} />
-    <link rel="alternate" hreflang="x-default" href={canonical} />
+    {Object.entries(alternates).map(([language, url]) => (
+      <link rel="alternate" hreflang={getLangConfig(language).htmlLang} href={site + url} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={site + (alternates.es ?? path)} />
 
     <meta property="og:type" content="article" />
     <meta property="og:locale" content={locale === 'es' ? 'es_AR' : locale === 'zh' ? 'zh_CN' : locale === 'it' ? 'it_IT' : locale === 'de' ? 'de_DE' : 'en_US'} />
@@ -93,7 +116,7 @@ const schema = {
       </div>
     </header>
 
-    <main>
+    <main class="topic-content">
       <slot />
     </main>
 
@@ -103,7 +126,11 @@ const schema = {
         <a href="/terms" style="color:rgba(255,255,255,0.6);text-decoration:none;">{fl.terms}</a>
         <a href="/cookies" style="color:rgba(255,255,255,0.6);text-decoration:none;">{fl.cookies}</a>
       </div>
-      <p style="text-align:center;font-size:0.8rem;margin-top:1.5rem;color:rgba(255,255,255,0.4);">© 2026 Guía de Plaza Islas Malvinas · Todos los derechos reservados.</p>
+      <p style="text-align:center;font-size:0.8rem;margin-top:1.5rem;color:rgba(255,255,255,0.4);">© 2026 {fl.siteName} · {rights[locale]}</p>
     </footer>
   </body>
 </html>
+
+<style is:global>
+  .topic-content .reveal { opacity: 1; transform: none; }
+</style>
