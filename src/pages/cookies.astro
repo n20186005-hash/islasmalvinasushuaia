@@ -53,6 +53,7 @@ const cookieCategories = [
         <button id="cookie-reject" type="button" style="padding:0.75rem 2rem;background:transparent;color:var(--color-teal);border:1.5px solid var(--color-teal);border-radius:2px;cursor:pointer;font-family:var(--font-body);font-size:0.9rem;font-weight:500;">拒绝一切</button>
       </div>
 
+      <p id="analytics-choice-status" role="status" aria-live="polite"></p>
       <div style="margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(0,0,0,0.1);">
         <a href="/" style="color:var(--color-teal);text-decoration:none;">← 返回首页</a>
       </div>
@@ -70,7 +71,7 @@ const cookieCategories = [
         }
       });
     });
-    document.getElementById('cookie-save')?.addEventListener('click', () => alert('偏好设置已保存！'));
+    /* Shared analytics consent handler. */
     document.getElementById('cookie-reject')?.addEventListener('click', () => {
       document.querySelectorAll('input[type=checkbox][data-id]').forEach((cb) => {
         if (!cb.disabled) {
